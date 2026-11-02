@@ -12,4 +12,12 @@ public class Product
     // Decides which way round each CanvasSize is printed and which Gelato productUid ("ver"/"hor")
     // orders use. Pricing lives on CanvasSize - every product is sold in all sizes.
     public CanvasOrientation Orientation { get; set; } = CanvasOrientation.Portrait;
+
+    // Image wrap suits art that continues naturally past its edges (landscapes, patterns); mirror
+    // wrap keeps a subject near the edge on the front. Set per product from the admin Products page.
+    public WrapStyle WrapStyle { get; set; } = WrapStyle.ImageWrap;
+
+    // Free-form labels (e.g. "ocean", "blue", "bedroom") edited from the admin Products page.
+    // Stored lowercase and de-duplicated - see AdminCatalogController.NormalizeTags.
+    public List<string> Tags { get; set; } = [];
 }

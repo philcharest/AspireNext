@@ -66,7 +66,12 @@ From [How do I upload my design for a canvas](https://support.gelato.com/en/arti
 - **2 cm frame:** each side needs 34 mm of wrap plus 15 mm of bleed. That's 49 mm per side, so 98 mm is added to each dimension.
 - **4 cm frame:** each side needs 40 mm of wrap plus 15 mm of bleed. That's 55 mm per side, so 110 mm is added to each dimension.
 
-**Wrap style chosen: image wrap.** The artwork continues around the sides, which suits the nature and pattern art; mirrored edges looked wrong on some pieces. Each print file is made like this:
+**Wrap style is set per product** (`Product.WrapStyle`, on the admin Products page). Gelato's Order API has no wrap or mirror option: mirroring exists only in Gelato's own online editor, and API orders print the file exactly as sent. So the wrap is part of the print file, and `scripts/generate-print-files.ps1` makes one set of files per style:
+
+- **Image wrap** (`-Wrap Image`, the default; files named `<slug>_<W>x<H>cm.jpg`). The artwork continues around the sides, which suits landscapes and patterns.
+- **Mirror wrap** (`-Wrap Mirror`; files named `<slug>_<W>x<H>cm_mirror.jpg`). The whole artwork is on the front, cropped by at most about 5% to the front face's shape. Each 49 mm border is a mirror image of the adjacent edge, with corners flipped both ways so there are no seams. Use it when a subject sits near the edge. Because the master only has to cover the front, the resolution is higher, for example about 176 DPI instead of about 159 at 70×100.
+
+The image-wrap table below shows how each image-wrap print file is made:
 
 1. Scale the master so its width equals the full file width.
 2. Centre-crop the height to the file height. The trimmed strips are on the back fold, not the front.

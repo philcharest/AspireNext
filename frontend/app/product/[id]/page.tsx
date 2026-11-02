@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { useParams } from "next/navigation";
 import Link from "next/link";
 import { ProductCartControls } from "@/components/product-cart-controls";
+import { Badge } from "@/components/ui/badge";
 import { ProductPrice } from "@/components/product-price";
 
 type ProductSize = {
@@ -19,6 +20,7 @@ type Product = {
     description: string | null;
     imageUrl: string | null;
     categoryName: string | null;
+    tags: string[];
     sizes: ProductSize[];
 };
 
@@ -101,6 +103,15 @@ export default function ProductDetailPage() {
                     </h1>
                     {product.description && (
                         <p className="mt-4 text-muted-foreground">{product.description}</p>
+                    )}
+                    {product.tags.length > 0 && (
+                        <ul className="mt-4 flex flex-wrap gap-1.5" aria-label="Tags">
+                            {product.tags.map((tag) => (
+                                <li key={tag}>
+                                    <Badge variant="outline">{tag}</Badge>
+                                </li>
+                            ))}
+                        </ul>
                     )}
                     {product.sizes.length > 0 && (
                         <fieldset className="mt-8">

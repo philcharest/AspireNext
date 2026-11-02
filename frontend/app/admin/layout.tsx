@@ -30,6 +30,9 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
                 <Link href="/admin/orders" className="font-heading text-lg text-foreground">
                     Orders
                 </Link>
+                <Link href="/admin/products" className="font-heading text-lg text-foreground">
+                    Products
+                </Link>
                 <Link href="/admin/returns" className="font-heading text-lg text-foreground">
                     Returns
                 </Link>

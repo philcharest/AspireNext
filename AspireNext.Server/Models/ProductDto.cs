@@ -3,7 +3,7 @@ namespace AspireNext.Server.Models;
 public record ProductSizeDto(int Id, string Label, decimal WidthCm, decimal HeightCm, decimal Price, decimal PriceUsd);
 
 // Price/PriceUsd are the cheapest size's prices, for "From $X" displays in listings.
-public record ProductDto(int Id, string Name, string? Description, string? ImageUrl, decimal Price, decimal PriceUsd, string? CategoryName, CanvasOrientation Orientation, List<ProductSizeDto> Sizes)
+public record ProductDto(int Id, string Name, string? Description, string? ImageUrl, decimal Price, decimal PriceUsd, string? CategoryName, CanvasOrientation Orientation, List<string> Tags, List<ProductSizeDto> Sizes)
 {
     public static ProductDto From(Product product, List<CanvasSize> sizes)
     {
@@ -25,6 +25,7 @@ public record ProductDto(int Id, string Name, string? Description, string? Image
             sizeDtos.Count > 0 ? sizeDtos.Min(s => s.PriceUsd) : 0,
             product.Category?.Name,
             product.Orientation,
+            product.Tags,
             sizeDtos);
     }
 }

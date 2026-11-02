@@ -22,6 +22,10 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : IdentityDbCo
             .Property(p => p.Orientation)
             .HasConversion<string>();
 
+        modelBuilder.Entity<Product>()
+            .Property(p => p.WrapStyle)
+            .HasConversion<string>();
+
         modelBuilder.Entity<CanvasSize>(size =>
         {
             size.Property(s => s.WidthCm).HasPrecision(6, 2);

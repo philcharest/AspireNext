@@ -153,6 +153,10 @@ public class OrderService(AppDbContext db, CartService cartService, GelatoServic
             Items: [.. order.Items.Select(i => new GelatoOrderItemRequest(
                 ItemReferenceId: i.Id.ToString(),
                 ProductUid: gelatoService.BuildCanvasProductUid(sizes[i.CanvasSizeId!.Value], products[i.ProductId].Orientation),
+                // TODO (print-file hosting): send the hosted print file for this size and the
+                // product's WrapStyle (…_WxHcm.jpg for image wrap, …_WxHcm_mirror.jpg for mirror wrap,
+                // from scripts/generate-print-files.ps1). Gelato has no wrap option of its own - it
+                // prints exactly the file it's given. Until then this is the low-res web image.
                 Files: [new GelatoFile("default", $"{frontendBaseUrl}{products[i.ProductId].ImageUrl}")],
                 Quantity: i.Quantity))],
             ShippingAddress: new GelatoAddress(
