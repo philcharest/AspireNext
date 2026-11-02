@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Net.Http;
 using System.Net.Http.Headers;
 using System.Text;
@@ -32,6 +33,10 @@ namespace AspireNext.ImageGenerator
         public double LoraStrength { get; set; } = 0.8;             // LoRA weight when one is set
         public string LoraTrigger { get; set; } = string.Empty;     // trigger word prepended to the prompt
         public double TiledDenoise { get; set; } = 0.20;
+
+        // False keeps a trend out of the random 10-minute rotation - it only runs when asked for by
+        // name (Program's --trend test mode), e.g. while comparing candidate looks for a collection.
+        public bool InRotation { get; set; } = true;
         // TiledDenoise is now set per-trend below (e.g. 0.10 Japandi, 0.20 Cyberpunk,
         // 0.12 for the soft earth-tone/abstract trends to protect grain and texture).
     }
@@ -184,10 +189,101 @@ namespace AspireNext.ImageGenerator
                 LoraStrength = 0.9,                                  // creator rec 1.0; works down to ~0.5
                 LoraTrigger = "palette knife painting",
                 TiledDenoise = 0.15,
+            },
+            new ArtTrend {
+                Name = "Moody Botanicals",
+                // ClassipeintXL v2.1 — SDXL 1.0 LoRA (Civitai models/127139, eldritchadam). Permissions
+                // checked 2026-10-28: selling generated images allowed, no credit required, not trained on a
+                // named artist. Its own page suggests adding Klimt/Mucha to prompts - deliberately NOT done.
+                // Chosen over the softer Eldritch Impressionism for crisp, defined brushwork. The workflow has
+                // one LoRA slot, so the chiaroscuro comes from the prompt rather than a lighting slider LoRA.
+                // Dark backgrounds suit image-wrapped canvases: what wraps onto the frame sides is shadow.
+                // Flowers growing in nature, never arranged: test renders kept producing a vase on a stone
+                // ledge (the classical-oil LoRA + "old master floral" lean hard on tabletop still lifes), and
+                // writing "no vase" in the positive prompt only added the word "vase". So vases, tables and
+                // ledges are in NegativeAdds and no subject mentions a container. Foliage that fills the
+                // frame also wraps around the canvas edges far better than a ledge does.
+                Aesthetic = "oil painting, dark romantic botanical oil painting, flowers growing in nature, "
+                          + "dramatic chiaroscuro, low-key lighting, deep dark background, confident visible "
+                          + "brushstrokes, crisp painted edges, rich layered glazes, fine canvas texture, gallery "
+                          + "oil on canvas, hand-painted",
+                ColorPalette = "near-black umber background, deep forest green, plum, burgundy, muted rose, "
+                             + "antique gold, ivory highlights",
+                Subjects = new[] {
+                    new PromptSubject("close-up of lush dark peonies and trailing ivy filling the whole frame", CanvasOrientation.Portrait),
+                    new PromptSubject("wild roses and blackberry brambles climbing through a dark overgrown garden", CanvasOrientation.Portrait),
+                    new PromptSubject("a single flowering magnolia branch reaching diagonally across the frame, caught in a shaft of light", CanvasOrientation.Portrait),
+                    new PromptSubject("tall purple irises and unfurling ferns growing wild from the shadows of a forest floor", CanvasOrientation.Portrait),
+                    new PromptSubject("close-up of dense dahlias and ranunculus blooms filling the frame edge to edge", CanvasOrientation.Portrait),
+                    new PromptSubject("dark tropical foliage, monstera and banana leaves layered in moody light, filling the frame", CanvasOrientation.Portrait),
+                    new PromptSubject("foxgloves and wild poppies rising from a shadowy meadow at dusk", CanvasOrientation.Portrait),
+                    new PromptSubject("a cascade of white jasmine and dark leaves tumbling down a shadowed garden wall", CanvasOrientation.Portrait)
+                },
+                Upscaler = "remacri_original.safetensors",  // gentle on paint texture, like Palette Knife
+                RefineDenoise = 0.35,
+                Cfg = 6.0,
+                NegativeAdds = "photograph, photorealistic, realistic, photo, dslr, 3d render, cgi, digital art, "
+                             + "airbrushed, plastic, blurry, soft focus, hazy, out of focus, flat lighting, bright "
+                             + "background, white background, washed out, watermark, text, (vase:1.4), urn, jug, "
+                             + "pot, flowerpot, (table:1.3), tabletop, stone ledge, shelf, still life arrangement, "
+                             + "drapery, cloth",
+                LoraName = "ClassipeintXL2.1.safetensors",
+                LoraStrength = 0.9,
+                LoraTrigger = "oil painting",
+                TiledDenoise = 0.15,
+            },
+            new ArtTrend {
+                Name = "Coastal Calm",
+                // The Palette Knife LoRA already used by Vibrant Palette Knife, at low strength with a muted
+                // palette - the calm sibling of that collection. Chosen over ClassipeintXL oils, which came out
+                // too close to realistic illustration for a painting gallery (test renders 2026-10-28).
+                // Horizons, sand and water continue naturally around an image-wrapped canvas's frame edges.
+                Aesthetic = "palette knife painting, impasto oil painting, textured knife strokes, calm serene "
+                          + "seascape, soft diffused light, muted tonal harmony, gallery oil on canvas, hand-painted",
+                ColorPalette = "muted sea-glass blue, slate blue, soft sage, sand beige, driftwood grey, fog white, "
+                             + "pale pearl",
+                Subjects = new[] {
+                    new PromptSubject("a quiet beach at low tide, gentle waves and tide pools reflecting the sky", CanvasOrientation.Portrait),
+                    new PromptSubject("sand dunes with tall beach grass above a calm sea", CanvasOrientation.Portrait),
+                    new PromptSubject("a rocky shoreline with soft rolling surf in morning mist", CanvasOrientation.Portrait),
+                    new PromptSubject("a weathered wooden boardwalk winding through the dunes to the sea", CanvasOrientation.Portrait),
+                    new PromptSubject("gentle waves washing over smooth pebbles on a quiet shore", CanvasOrientation.Portrait),
+                    new PromptSubject("a distant lighthouse on a headland in soft morning fog", CanvasOrientation.Portrait),
+                    new PromptSubject("a small rowboat pulled up on the sand of a wide calm bay", CanvasOrientation.Portrait),
+                    new PromptSubject("seagrass and wildflowers on a coastal bluff above a pale sea", CanvasOrientation.Portrait)
+                },
+                Upscaler = "remacri_original.safetensors",
+                RefineDenoise = 0.35,
+                Cfg = 6.0,
+                NegativeAdds = "photograph, photorealistic, realistic, photo, dslr, 3d render, cgi, digital art, "
+                             + "airbrushed, plastic, blurry, soft focus, hazy, out of focus, harsh saturated colour, "
+                             + "neon, watermark, text",
+                LoraName = "EldritchPaletteKnife.safetensors",
+                LoraStrength = 0.6,
+                LoraTrigger = "palette knife painting",
+                TiledDenoise = 0.15,
             }
         };
 
-        public static async Task<GenerationRequest> GetPerfectlyMatchedPromptAsync()
+        public static IEnumerable<string> TrendNames => TrendLibrary.Select(t => t.Name);
+
+        // Subjects each trend hasn't used yet this run. Every subject is drawn once before any repeats,
+        // so back-to-back renders of a trend never spend GPU time on the same subject.
+        private static readonly Dictionary<string, List<PromptSubject>> UnusedSubjects = new();
+
+        private static PromptSubject NextSubject(ArtTrend trend, Random rand)
+        {
+            if (!UnusedSubjects.TryGetValue(trend.Name, out var unused) || unused.Count == 0)
+                UnusedSubjects[trend.Name] = unused = trend.Subjects.ToList();
+
+            var subject = unused[rand.Next(unused.Count)];
+            unused.Remove(subject);
+            return subject;
+        }
+
+        // trendName picks a specific trend (test mode, matched case-insensitively); null picks a random
+        // trend from those in rotation.
+        public static async Task<GenerationRequest> GetPerfectlyMatchedPromptAsync(string? trendName = null)
         {
             var rand = Random.Shared;
 
@@ -195,8 +291,12 @@ namespace AspireNext.ImageGenerator
             // the orientation its composition actually suits, and that picks which canvas format
             // (physical size + matching native resolution) this generation renders at - see
             // CanvasFormats.cs.
-            ArtTrend selectedTrend = TrendLibrary[rand.Next(TrendLibrary.Count)];
-            PromptSubject selectedSubject = selectedTrend.Subjects[rand.Next(selectedTrend.Subjects.Length)];
+            var rotation = TrendLibrary.Where(t => t.InRotation).ToList();
+            ArtTrend selectedTrend = trendName is null
+                ? rotation[rand.Next(rotation.Count)]
+                : TrendLibrary.FirstOrDefault(t => t.Name.Equals(trendName, StringComparison.OrdinalIgnoreCase))
+                  ?? throw new ArgumentException($"Unknown trend '{trendName}'. Known: {string.Join(", ", TrendNames)}");
+            PromptSubject selectedSubject = NextSubject(selectedTrend, rand);
             CanvasFormat format = CanvasFormats.PickRandom(selectedSubject.Orientation);
 
             // Front-load the aesthetic/MEDIUM so it anchors the image (the old template trailed it after

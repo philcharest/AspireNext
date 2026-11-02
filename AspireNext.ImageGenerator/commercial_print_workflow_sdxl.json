@@ -27,7 +27,7 @@
   },
   "71": {
     "inputs": {
-      "text": "blurry, low quality, jpeg artifacts, watermark, signature, text, deformed, extra limbs, bad anatomy, canvas on a wall, framed picture, picture frame, mockup, 3d perspective, photo of a painting, artwork hanging on wall, room interior, easel, gallery wall, angled view, border, matte border",
+      "text": "blurry, low quality, jpeg artifacts, watermark, (signature:1.4), (artist signature:1.3), autograph, initials, handwritten name, scribble in corner, text, deformed, extra limbs, bad anatomy, canvas on a wall, framed picture, picture frame, mockup, 3d perspective, photo of a painting, artwork hanging on wall, room interior, easel, gallery wall, angled view, border, matte border",
       "clip": ["500", 1]
     },
     "class_type": "CLIPTextEncode",

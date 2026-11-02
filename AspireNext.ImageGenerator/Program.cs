@@ -22,6 +22,25 @@ class Program
 
     static async Task Main(string[] args)
     {
+        // Test mode: `--trend "Coastal Calm" --count 4` queues that many renders of one trend (including
+        // trends kept out of rotation) and exits - ComfyUI works through its queue on its own.
+        string? testTrend = ArgValue(args, "--trend");
+        if (testTrend is not null)
+        {
+            int count = int.TryParse(ArgValue(args, "--count"), out var n) && n > 0 ? n : 1;
+            StartComfyUI();
+            await WaitForComfyUIReady();
+            for (int i = 1; i <= count; i++)
+            {
+                GenerationRequest request = await TextGenerator.GetPerfectlyMatchedPromptAsync(testTrend);
+                Console.WriteLine($"[{i}/{count}] {request.Trend.Name} - {request.Format.Name}\n  Prompt: {request.Prompt}");
+                await Call_ComfyUI_Api(request);
+                LogGeneration(request);
+            }
+            Console.WriteLine($"✓ Queued {count} render(s) of '{testTrend}' in ComfyUI.");
+            return;
+        }
+
         Console.WriteLine("🎨 ComfyUI auto-generator — per-trend recipes");
         Console.WriteLine($"Running every {Interval.TotalMinutes} minutes. Leave this window open.\n");
 
@@ -55,6 +74,12 @@ class Program
             }
         }
         while (await timer.WaitForNextTickAsync());
+    }
+
+    private static string? ArgValue(string[] args, string name)
+    {
+        int i = Array.IndexOf(args, name);
+        return i >= 0 && i + 1 < args.Length ? args[i + 1] : null;
     }
 
     public static async Task<GenerationRequest> GenerateTextPrompt()
