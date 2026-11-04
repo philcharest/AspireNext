@@ -226,7 +226,8 @@ namespace AspireNext.ImageGenerator
                              + "airbrushed, plastic, blurry, soft focus, hazy, out of focus, flat lighting, bright "
                              + "background, white background, washed out, watermark, text, (vase:1.4), urn, jug, "
                              + "pot, flowerpot, (table:1.3), tabletop, stone ledge, shelf, still life arrangement, "
-                             + "drapery, cloth",
+                             + "drapery, cloth, (picture frame:1.4), (gilded frame:1.4), ornate frame, painted "
+                             + "border, vignette edge",
                 LoraName = "ClassipeintXL2.1.safetensors",
                 LoraStrength = 0.9,
                 LoraTrigger = "oil painting",
