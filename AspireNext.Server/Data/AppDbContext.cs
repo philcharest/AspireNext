@@ -14,9 +14,45 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : IdentityDbCo
     public DbSet<Return> Returns => Set<Return>();
     public DbSet<ReturnItem> ReturnItems => Set<ReturnItem>();
 
+    public DbSet<ImageAsset> ImageAssets => Set<ImageAsset>();
+    public DbSet<AuditRun> AuditRuns => Set<AuditRun>();
+    public DbSet<AuditResult> AuditResults => Set<AuditResult>();
+    public DbSet<AuditMatch> AuditMatches => Set<AuditMatch>();
+
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         base.OnModelCreating(modelBuilder);
+
+        modelBuilder.Entity<Product>(p =>
+        {
+            p.Property(x => x.OriginalityStatus).HasConversion<string>().HasMaxLength(20);
+            p.Property(x => x.HighestMatchPercent).HasPrecision(5, 2);
+        });
+
+        modelBuilder.Entity<ImageAsset>(a =>
+        {
+            a.HasIndex(x => x.SourceKey).IsUnique();
+            a.Property(x => x.SourceKey).HasMaxLength(500);
+            a.Property(x => x.Sha256).HasMaxLength(64);
+        });
+
+        modelBuilder.Entity<AuditRun>(r =>
+        {
+            r.Property(x => x.Status).HasConversion<string>().HasMaxLength(20);
+            r.Property(x => x.ThresholdPercent).HasPrecision(5, 2);
+            r.HasMany(x => x.Results).WithOne().HasForeignKey(x => x.AuditRunId);
+        });
+
+        modelBuilder.Entity<AuditResult>(r =>
+        {
+            r.Property(x => x.Status).HasConversion<string>().HasMaxLength(20);
+            r.Property(x => x.HighestMatchPercent).HasPrecision(5, 2);
+            r.HasOne(x => x.ImageAsset).WithMany().HasForeignKey(x => x.ImageAssetId);
+            r.HasMany(x => x.Matches).WithOne().HasForeignKey(x => x.AuditResultId);
+            r.HasIndex(x => x.ImageAssetId);
+        });
+
+        modelBuilder.Entity<AuditMatch>().Property(x => x.MatchPercent).HasPrecision(5, 2);
 
         modelBuilder.Entity<Product>()
             .Property(p => p.Orientation)

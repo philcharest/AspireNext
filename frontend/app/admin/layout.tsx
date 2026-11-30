@@ -36,6 +36,9 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
                 <Link href="/admin/returns" className="font-heading text-lg text-foreground">
                     Returns
                 </Link>
+                <Link href="/admin/audits" className="font-heading text-lg text-foreground">
+                    Audits
+                </Link>
             </div>
             <div className="mt-10 border-t border-border" />
             <div className="mt-10">{children}</div>

@@ -113,12 +113,14 @@ public class OrderService(AppDbContext db, CartService cartService, GelatoServic
 
         if (order.Items.Any(i =>
                 !products.ContainsKey(i.ProductId) ||
+                products[i.ProductId].OriginalityStatus == OriginalityStatus.Flagged ||
                 i.CanvasSizeId is not { } sizeId ||
                 !sizes.ContainsKey(sizeId)))
         {
             // A line item's product or canvas size is missing (e.g. an order placed before
             // products were sold by size) - there's no Gelato product to print it as, so leave the
-            // order flagged for an admin to sort out.
+            // order flagged for an admin to sort out. Same for a product flagged by the originality
+            // audit - we don't print an image that may infringe.
             order.FulfillmentStatus = FulfillmentStatus.Failed;
             await db.SaveChangesAsync();
             return;

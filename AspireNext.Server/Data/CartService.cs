@@ -22,7 +22,7 @@ public class CartService(IDistributedCache cache, AppDbContext db)
         if (quantity < 1)
             throw new ArgumentOutOfRangeException(nameof(quantity), "Quantity must be at least 1.");
 
-        if (!await db.Products.AnyAsync(p => p.Id == productId))
+        if (!await db.Products.AnyAsync(p => p.Id == productId && p.OriginalityStatus != OriginalityStatus.Flagged))
             throw new KeyNotFoundException($"Product {productId} not found.");
 
         if (!await db.CanvasSizes.AnyAsync(s => s.Id == sizeId))

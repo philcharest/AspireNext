@@ -20,4 +20,11 @@ public class Product
     // Free-form labels (e.g. "ocean", "blue", "bedroom") edited from the admin Products page.
     // Stored lowercase and de-duplicated - see AdminCatalogController.NormalizeTags.
     public List<string> Tags { get; set; } = [];
+
+    // Set by the image originality audit (AspireNext.Auditor). Flagged products are hidden from the
+    // storefront and can't be added to a cart.
+    public OriginalityStatus OriginalityStatus { get; set; } = OriginalityStatus.Unverified;
+    public DateTime? LastVerifiedUtc { get; set; }
+    public DateTime? FlaggedUtc { get; set; }
+    public decimal? HighestMatchPercent { get; set; }
 }

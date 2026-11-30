@@ -96,4 +96,18 @@ frontend.WithReference(server)
         app.Template.Scale.MinReplicas = 0; // Scales down to $0 when idle
     });
 
+var serpApiKey = builder.AddParameter("serpapi-key", secret: true);
+var auditFolder = builder.AddParameter("audit-folder", "");
+var auditPublicBaseUrl = builder.AddParameter("audit-public-base-url", "");
+
+// Scheduled image originality audit: reverse-image-searches creations + product images, writes
+// AuditRun/AuditResult rows and sets Product.OriginalityStatus.
+builder.AddProject<Projects.AspireNext_Auditor>("auditor")
+    .WithReference(catalogDb)
+    .WaitFor(catalogDb)
+    .WithEnvironment("SerpApi__ApiKey", serpApiKey)
+    .WithEnvironment("Audit__Folder", auditFolder)
+    .WithEnvironment("Audit__PublicBaseUrl", auditPublicBaseUrl)
+    .WithEnvironment("Audit__ProductImagesRoot", Path.GetFullPath(Path.Combine(builder.AppHostDirectory, "..", "frontend", "public")));
+
 builder.Build().Run();

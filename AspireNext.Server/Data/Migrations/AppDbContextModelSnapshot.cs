@@ -87,6 +87,126 @@ namespace AspireNext.Server.Data.Migrations
                     b.ToTable("AspNetUsers", (string)null);
                 });
 
+            modelBuilder.Entity("AspireNext.Server.Models.AuditMatch", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("AuditResultId")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("Domain")
+                        .HasColumnType("text");
+
+                    b.Property<string>("ImageUrl")
+                        .HasColumnType("text");
+
+                    b.Property<decimal>("MatchPercent")
+                        .HasPrecision(5, 2)
+                        .HasColumnType("numeric(5,2)");
+
+                    b.Property<string>("Provider")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("SourcePageUrl")
+                        .HasColumnType("text");
+
+                    b.Property<string>("Title")
+                        .HasColumnType("text");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("AuditResultId");
+
+                    b.ToTable("AuditMatches");
+                });
+
+            modelBuilder.Entity("AspireNext.Server.Models.AuditResult", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("AuditRunId")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTime>("CheckedUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Error")
+                        .HasColumnType("text");
+
+                    b.Property<decimal>("HighestMatchPercent")
+                        .HasPrecision(5, 2)
+                        .HasColumnType("numeric(5,2)");
+
+                    b.Property<int>("ImageAssetId")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("Providers")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("AuditRunId");
+
+                    b.HasIndex("ImageAssetId");
+
+                    b.ToTable("AuditResults");
+                });
+
+            modelBuilder.Entity("AspireNext.Server.Models.AuditRun", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime?>("CompletedUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Error")
+                        .HasColumnType("text");
+
+                    b.Property<int>("ImagesChecked")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("ImagesFlagged")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("ProviderCalls")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTime>("StartedUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)");
+
+                    b.Property<decimal>("ThresholdPercent")
+                        .HasPrecision(5, 2)
+                        .HasColumnType("numeric(5,2)");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("AuditRuns");
+                });
+
             modelBuilder.Entity("AspireNext.Server.Models.CanvasSize", b =>
                 {
                     b.Property<int>("Id")
@@ -139,6 +259,51 @@ namespace AspireNext.Server.Data.Migrations
                     b.HasKey("Id");
 
                     b.ToTable("Categories");
+                });
+
+            modelBuilder.Entity("AspireNext.Server.Models.ImageAsset", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime>("CreatedUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("FilePath")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<int>("Height")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTime?>("LastAuditedUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int?>("ProductId")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("Sha256")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
+
+                    b.Property<string>("SourceKey")
+                        .IsRequired()
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)");
+
+                    b.Property<int>("Width")
+                        .HasColumnType("integer");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("SourceKey")
+                        .IsUnique();
+
+                    b.ToTable("ImageAssets");
                 });
 
             modelBuilder.Entity("AspireNext.Server.Models.Order", b =>
@@ -239,8 +404,18 @@ namespace AspireNext.Server.Data.Migrations
                     b.Property<string>("Description")
                         .HasColumnType("text");
 
+                    b.Property<DateTime?>("FlaggedUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<decimal?>("HighestMatchPercent")
+                        .HasPrecision(5, 2)
+                        .HasColumnType("numeric(5,2)");
+
                     b.Property<string>("ImageUrl")
                         .HasColumnType("text");
+
+                    b.Property<DateTime?>("LastVerifiedUtc")
+                        .HasColumnType("timestamp with time zone");
 
                     b.Property<string>("Name")
                         .IsRequired()
@@ -249,6 +424,11 @@ namespace AspireNext.Server.Data.Migrations
                     b.Property<string>("Orientation")
                         .IsRequired()
                         .HasColumnType("text");
+
+                    b.Property<string>("OriginalityStatus")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)");
 
                     b.PrimitiveCollection<List<string>>("Tags")
                         .IsRequired()
@@ -461,6 +641,32 @@ namespace AspireNext.Server.Data.Migrations
                     b.ToTable("AspNetUserTokens", (string)null);
                 });
 
+            modelBuilder.Entity("AspireNext.Server.Models.AuditMatch", b =>
+                {
+                    b.HasOne("AspireNext.Server.Models.AuditResult", null)
+                        .WithMany("Matches")
+                        .HasForeignKey("AuditResultId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("AspireNext.Server.Models.AuditResult", b =>
+                {
+                    b.HasOne("AspireNext.Server.Models.AuditRun", null)
+                        .WithMany("Results")
+                        .HasForeignKey("AuditRunId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("AspireNext.Server.Models.ImageAsset", "ImageAsset")
+                        .WithMany()
+                        .HasForeignKey("ImageAssetId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("ImageAsset");
+                });
+
             modelBuilder.Entity("AspireNext.Server.Models.Order", b =>
                 {
                     b.OwnsOne("AspireNext.Server.Models.ShippingAddress", "ShippingAddress", b1 =>
@@ -593,6 +799,16 @@ namespace AspireNext.Server.Data.Migrations
                         .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
+                });
+
+            modelBuilder.Entity("AspireNext.Server.Models.AuditResult", b =>
+                {
+                    b.Navigation("Matches");
+                });
+
+            modelBuilder.Entity("AspireNext.Server.Models.AuditRun", b =>
+                {
+                    b.Navigation("Results");
                 });
 
             modelBuilder.Entity("AspireNext.Server.Models.Category", b =>

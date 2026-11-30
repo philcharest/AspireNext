@@ -74,5 +74,5 @@ public class AdminCatalogController(AppDbContext db) : ControllerBase
             .Distinct()];
 
     private static AdminProductDto ToDto(Product p) =>
-        new(p.Id, p.Name, p.Description, p.ImageUrl, p.CategoryId, p.Category?.Name, p.Orientation, p.WrapStyle, p.Tags);
+        new(p.Id, p.Name, p.Description, p.ImageUrl, p.CategoryId, p.Category?.Name, p.Orientation, p.WrapStyle, p.Tags, p.OriginalityStatus, p.LastVerifiedUtc, p.HighestMatchPercent);
 }

@@ -10,6 +10,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\AspireNext.Server\AspireNext.Server.csproj" />
+    <ProjectReference Include="..\AspireNext.Auditor\AspireNext.Auditor.csproj" />
     <ProjectReference Include="..\frontend\frontend.esproj" />
   </ItemGroup>
 

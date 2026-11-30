@@ -62,6 +62,18 @@ export default function AdminProductsPage() {
                             <div className="mt-1 flex flex-wrap items-center gap-1.5 text-sm text-muted-foreground">
                                 <span>{product.categoryName}</span>
                                 {product.wrapStyle === "MirrorWrap" && <Badge variant="default">mirror wrap</Badge>}
+                                {product.originalityStatus === "Flagged" && (
+                                    <Badge variant="destructive">
+                                        flagged{product.highestMatchPercent != null ? ` ${product.highestMatchPercent}%` : ""}
+                                    </Badge>
+                                )}
+                                {(product.originalityStatus === "Verified" || product.originalityStatus === "Cleared") &&
+                                    product.lastVerifiedUtc && (
+                                        <Badge variant="secondary">
+                                            verified {new Date(product.lastVerifiedUtc).toLocaleDateString()}
+                                        </Badge>
+                                    )}
+                                {product.originalityStatus === "Unverified" && <Badge variant="outline">unverified</Badge>}
                                 {product.tags.map((tag) => (
                                     <Badge key={tag} variant="outline">
                                         {tag}

@@ -13,14 +13,16 @@ public class ProductsController(AppDbContext db) : ControllerBase
     public async Task<IActionResult> GetProducts()
     {
         var sizes = await LoadSizesAsync();
-        var products = await db.Products.Include(p => p.Category).ToListAsync();
+        var products = await db.Products.Include(p => p.Category)
+            .Where(p => p.OriginalityStatus != OriginalityStatus.Flagged).ToListAsync();
         return Ok(products.Select(p => ProductDto.From(p, sizes)));
     }
 
     [HttpGet("{id:int}")]
     public async Task<IActionResult> GetProductById(int id)
     {
-        var product = await db.Products.Include(p => p.Category).FirstOrDefaultAsync(p => p.Id == id);
+        var product = await db.Products.Include(p => p.Category)
+            .FirstOrDefaultAsync(p => p.Id == id && p.OriginalityStatus != OriginalityStatus.Flagged);
         return product is null ? NotFound() : Ok(ProductDto.From(product, await LoadSizesAsync()));
     }
 

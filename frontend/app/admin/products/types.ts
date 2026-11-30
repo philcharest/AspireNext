@@ -8,6 +8,9 @@ export type AdminProduct = {
     orientation: "Portrait" | "Landscape";
     wrapStyle: WrapStyle;
     tags: string[];
+    originalityStatus: "Unverified" | "Verified" | "Flagged" | "Cleared";
+    lastVerifiedUtc: string | null;
+    highestMatchPercent: number | null;
 };
 
 export type AdminCategory = {
